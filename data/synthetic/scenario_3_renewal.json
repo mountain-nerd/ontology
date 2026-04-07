@@ -1,0 +1,62 @@
+[
+  {
+    "id": "evt-301",
+    "source": "servicenow",
+    "type": "incident_created",
+    "entity_ids": {"account": "acct-gamma", "incident": "INC-601"},
+    "actor": "support@company.com",
+    "action": null,
+    "notes": "Third outage this quarter for Gamma Corp. Database failover did not trigger automatically.",
+    "timestamp": "2026-02-01T08:00:00Z"
+  },
+  {
+    "id": "evt-302",
+    "source": "servicenow",
+    "type": "incident_created",
+    "entity_ids": {"account": "acct-gamma", "incident": "INC-602"},
+    "actor": "support@company.com",
+    "action": null,
+    "notes": "Fourth outage. Customer CEO called our CEO directly. Considering legal action for SLA violation.",
+    "timestamp": "2026-02-15T07:30:00Z"
+  },
+  {
+    "id": "evt-303",
+    "source": "jira",
+    "type": "task_created",
+    "entity_ids": {"account": "acct-gamma", "project": "PROJ-55"},
+    "actor": "vp_eng@company.com",
+    "action": null,
+    "notes": "Dedicated reliability task force for Gamma Corp infrastructure. 2 SREs full-time.",
+    "timestamp": "2026-02-16T10:00:00Z"
+  },
+  {
+    "id": "evt-304",
+    "source": "salesforce",
+    "type": "opportunity_created",
+    "entity_ids": {"account": "acct-gamma", "opportunity": "opp-401"},
+    "actor": "am@company.com",
+    "action": null,
+    "notes": "Renewal negotiation. Current ARR $480K. Customer demanding significant concessions due to reliability issues.",
+    "timestamp": "2026-02-20T14:00:00Z"
+  },
+  {
+    "id": "evt-305",
+    "source": "salesforce",
+    "type": "opportunity_updated",
+    "entity_ids": {"account": "acct-gamma", "opportunity": "opp-401"},
+    "actor": "ceo@company.com",
+    "action": "approved_modified_terms",
+    "notes": "Approved: 15% discount + dedicated SRE + contractual uptime guarantee of 99.99%. Retain at $408K vs lose $480K.",
+    "timestamp": "2026-02-22T11:00:00Z"
+  },
+  {
+    "id": "evt-306",
+    "source": "servicenow",
+    "type": "incident_resolved",
+    "entity_ids": {"account": "acct-gamma", "incident": "INC-601", "incident_2": "INC-602"},
+    "actor": "sre@company.com",
+    "action": "resolved_root_cause",
+    "notes": "Root cause: failover health check misconfigured. Fixed across all customer environments. Zero outages since fix.",
+    "timestamp": "2026-02-25T16:00:00Z"
+  }
+]

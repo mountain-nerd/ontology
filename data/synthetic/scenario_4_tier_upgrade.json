@@ -1,0 +1,62 @@
+[
+  {
+    "id": "evt-401",
+    "source": "servicenow",
+    "type": "incident_created",
+    "entity_ids": {"account": "acct-delta", "incident": "INC-701"},
+    "actor": "support@company.com",
+    "action": null,
+    "notes": "Delta Systems reporting slow response from support. Current tier: Standard (24h SLA).",
+    "timestamp": "2026-02-05T11:00:00Z"
+  },
+  {
+    "id": "evt-402",
+    "source": "servicenow",
+    "type": "incident_created",
+    "entity_ids": {"account": "acct-delta", "incident": "INC-702"},
+    "actor": "support@company.com",
+    "action": null,
+    "notes": "Second incident this week. Customer frustrated with 24h response time. Asking about Premium tier.",
+    "timestamp": "2026-02-08T09:00:00Z"
+  },
+  {
+    "id": "evt-403",
+    "source": "servicenow",
+    "type": "incident_created",
+    "entity_ids": {"account": "acct-delta", "incident": "INC-703"},
+    "actor": "support@company.com",
+    "action": null,
+    "notes": "Third incident in two weeks. Customer threatening to churn if support quality doesn't improve.",
+    "timestamp": "2026-02-12T14:30:00Z"
+  },
+  {
+    "id": "evt-404",
+    "source": "salesforce",
+    "type": "account_updated",
+    "entity_ids": {"account": "acct-delta", "health_score": "at_risk"},
+    "actor": "csm@company.com",
+    "action": null,
+    "notes": "Health score changed to At Risk. 3 support incidents in 2 weeks. NPS dropped from 8 to 3.",
+    "timestamp": "2026-02-13T10:00:00Z"
+  },
+  {
+    "id": "evt-405",
+    "source": "salesforce",
+    "type": "opportunity_updated",
+    "entity_ids": {"account": "acct-delta", "opportunity": "opp-501"},
+    "actor": "vp_cs@company.com",
+    "action": "approved_tier_upgrade",
+    "notes": "Upgrading Delta Systems to Premium support tier at no additional cost for 6 months. Retain account, prove value, then convert to paid Premium.",
+    "timestamp": "2026-02-14T15:00:00Z"
+  },
+  {
+    "id": "evt-406",
+    "source": "servicenow",
+    "type": "config_change",
+    "entity_ids": {"account": "acct-delta", "support_tier": "premium"},
+    "actor": "ops@company.com",
+    "action": "upgraded_support_tier",
+    "notes": "Support tier changed from Standard to Premium. SLA now 4h response. Dedicated support engineer assigned.",
+    "timestamp": "2026-02-14T17:00:00Z"
+  }
+]

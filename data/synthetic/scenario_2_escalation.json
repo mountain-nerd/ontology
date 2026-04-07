@@ -1,0 +1,52 @@
+[
+  {
+    "id": "evt-201",
+    "source": "jira",
+    "type": "epic_created",
+    "entity_ids": {"account": "acct-beta", "project": "PROJ-42"},
+    "actor": "pm@company.com",
+    "action": null,
+    "notes": "Custom integration for Beta Industries. Deadline: 2026-03-15. 3 engineers assigned.",
+    "timestamp": "2026-01-05T10:00:00Z"
+  },
+  {
+    "id": "evt-202",
+    "source": "jira",
+    "type": "epic_updated",
+    "entity_ids": {"account": "acct-beta", "project": "PROJ-42"},
+    "actor": "eng@company.com",
+    "action": null,
+    "notes": "API dependency on partner system delayed. Blocked for 2 weeks. Revised estimate: 2026-04-01.",
+    "timestamp": "2026-02-10T15:00:00Z"
+  },
+  {
+    "id": "evt-203",
+    "source": "salesforce",
+    "type": "account_updated",
+    "entity_ids": {"account": "acct-beta"},
+    "actor": "am@company.com",
+    "action": null,
+    "notes": "Beta Industries escalated to VP. Threatening to pause expansion deal if integration slips past March.",
+    "timestamp": "2026-02-12T09:30:00Z"
+  },
+  {
+    "id": "evt-204",
+    "source": "jira",
+    "type": "epic_updated",
+    "entity_ids": {"account": "acct-beta", "project": "PROJ-42"},
+    "actor": "vp_eng@company.com",
+    "action": "escalated_priority",
+    "notes": "Escalating to P0. Pulling 2 additional engineers from Platform team. Must deliver by March 15 or we lose the expansion deal.",
+    "timestamp": "2026-02-13T11:00:00Z"
+  },
+  {
+    "id": "evt-205",
+    "source": "salesforce",
+    "type": "opportunity_updated",
+    "entity_ids": {"account": "acct-beta", "opportunity": "opp-301"},
+    "actor": "am@company.com",
+    "action": "approved_timeline_commitment",
+    "notes": "Committed March 15 delivery to Beta Industries. VP Eng confirmed additional resources. Expansion deal ($500K) contingent on delivery.",
+    "timestamp": "2026-02-14T10:00:00Z"
+  }
+]

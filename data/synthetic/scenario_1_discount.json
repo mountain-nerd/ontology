@@ -1,0 +1,62 @@
+[
+  {
+    "id": "evt-101",
+    "source": "servicenow",
+    "type": "incident_created",
+    "entity_ids": {"account": "acct-alpha", "incident": "INC-501"},
+    "actor": "support@company.com",
+    "action": null,
+    "notes": "Customer reported API response times exceeding SLA threshold of 200ms. Measured p99 at 1.2s for 3 consecutive days.",
+    "timestamp": "2026-01-10T09:15:00Z"
+  },
+  {
+    "id": "evt-102",
+    "source": "servicenow",
+    "type": "incident_updated",
+    "entity_ids": {"account": "acct-alpha", "incident": "INC-501"},
+    "actor": "support@company.com",
+    "action": "confirmed_sla_breach",
+    "notes": "SLA breach confirmed. 99.5% uptime SLA violated for January. Credit calculation initiated.",
+    "timestamp": "2026-01-12T14:00:00Z"
+  },
+  {
+    "id": "evt-103",
+    "source": "salesforce",
+    "type": "opportunity_created",
+    "entity_ids": {"account": "acct-alpha", "opportunity": "opp-201"},
+    "actor": "am@company.com",
+    "action": null,
+    "notes": "Annual renewal for Alpha Corp. Current ARR $240K. Renewal date 2026-03-01.",
+    "timestamp": "2026-01-15T10:30:00Z"
+  },
+  {
+    "id": "evt-104",
+    "source": "salesforce",
+    "type": "opportunity_updated",
+    "entity_ids": {"account": "acct-alpha", "opportunity": "opp-201"},
+    "actor": "am@company.com",
+    "action": null,
+    "notes": "Customer referenced SLA breach during renewal call. Requesting discount or will evaluate competitors.",
+    "timestamp": "2026-01-20T16:00:00Z"
+  },
+  {
+    "id": "evt-105",
+    "source": "salesforce",
+    "type": "opportunity_updated",
+    "entity_ids": {"account": "acct-alpha", "opportunity": "opp-201"},
+    "actor": "ceo@company.com",
+    "action": "approved_discount",
+    "notes": "Approving 20% discount on renewal. Account at risk due to SLA breach in Q4. Retain at $192K ARR vs lose $240K.",
+    "timestamp": "2026-01-21T11:00:00Z"
+  },
+  {
+    "id": "evt-106",
+    "source": "salesforce",
+    "type": "opportunity_updated",
+    "entity_ids": {"account": "acct-alpha", "opportunity": "opp-201"},
+    "actor": "am@company.com",
+    "action": "closed_won",
+    "notes": "Renewal closed at $192K. 20% discount applied. Customer satisfied with resolution.",
+    "timestamp": "2026-01-25T09:00:00Z"
+  }
+]
