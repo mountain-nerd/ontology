@@ -4,15 +4,38 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
+import logging
+
+from fastapi import FastAPI, HTTPException, Header, Query, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..db import Database
 from ..graph import graph_from_json, graph_to_json, replay_deltas
 from ..sanitize import sanitize_trace_dict, sanitize_graph_data
+from ..connectors.webhook import WebhookConnector
+from ..pipeline import IngestPipeline
 
+logger = logging.getLogger(__name__)
 app = FastAPI(title="Decision Trace Viewer")
+
+# Webhook connectors registered at startup (configured via API or config)
+_webhook_connectors: dict[str, WebhookConnector] = {}
+_pipeline: IngestPipeline | None = None
+
+
+def get_pipeline() -> IngestPipeline:
+    global _pipeline
+    if _pipeline is None:
+        _pipeline = IngestPipeline(Database())
+    return _pipeline
+
+
+def register_webhook_connector(name: str, secret: str, mapping_path: Path | None = None):
+    """Register a webhook connector for receiving inbound events."""
+    connector = WebhookConnector(name=name, config={"webhook_secret": secret}, mapping_path=mapping_path)
+    _webhook_connectors[name] = connector
+    get_pipeline().register_connector(connector)
 
 STATIC_DIR = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -204,3 +227,54 @@ def _render_shared_trace(trace: dict, expires_at: str) -> str:
 </div>
 </body>
 </html>"""
+
+
+# -- Webhook receiver endpoints --
+
+@app.post("/api/webhook/{connector_name}")
+async def receive_webhook(connector_name: str, request: Request,
+                          x_signature: str = Header(None, alias="X-Hub-Signature-256")):
+    """Receive an inbound webhook event from an external system."""
+    connector = _webhook_connectors.get(connector_name)
+    if not connector:
+        raise HTTPException(status_code=404, detail=f"No webhook connector registered for '{connector_name}'")
+
+    body = await request.body()
+
+    # Verify HMAC signature if provided
+    if x_signature:
+        if not connector.verify_signature(body, x_signature):
+            raise HTTPException(status_code=401, detail="Invalid webhook signature")
+    elif connector._secret:
+        raise HTTPException(status_code=401, detail="Webhook signature required but not provided")
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    event = connector.receive_payload(payload)
+    if event:
+        # Process through the pipeline immediately
+        pipeline = get_pipeline()
+        result = pipeline.process_events([event])
+        return {"accepted": True, "event_id": event.id, **result}
+    else:
+        return {"accepted": False, "reason": "Event could not be mapped (missing entity IDs)"}
+
+
+@app.get("/api/connectors/health")
+async def connectors_health():
+    """Health check for all registered connectors."""
+    pipeline = get_pipeline()
+    results = await pipeline.registry.health_check_all()
+    return results
+
+
+@app.post("/api/connectors/register")
+async def register_connector_api(name: str = Query(...), secret: str = Query("")):
+    """Register a new webhook connector via API."""
+    if name in _webhook_connectors:
+        return {"status": "already_registered", "name": name}
+    register_webhook_connector(name, secret)
+    return {"status": "registered", "name": name, "endpoint": f"/api/webhook/{name}"}
