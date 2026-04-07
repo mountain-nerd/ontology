@@ -34,12 +34,25 @@
   .empty { text-align: center; color: #555; padding: 40px; font-size: 14px; }
   .node-label { font-size: 11px; fill: #ccc; }
   .stats { font-size: 12px; color: #666; margin-top: 8px; }
+  .toggle-bar { display: flex; gap: 8px; align-items: center; }
+  .toggle-btn { background: #222; border: 1px solid #333; color: #aaa; padding: 4px 12px;
+                border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .toggle-btn.active { background: #1a3a1a; border-color: #4f9; color: #4f9; }
+  .share-btn { background: #222; border: 1px solid #333; color: #aaa; padding: 4px 12px;
+               border-radius: 4px; cursor: pointer; font-size: 12px; margin-left: auto; }
+  .share-btn:hover { border-color: #4f9; color: #4f9; }
+  .trace-card .share-link { font-size: 11px; color: #4f9; margin-top: 4px;
+                            word-break: break-all; }
 </style>
 </head>
 <body>
 <div class="header">
   <h1>Decision Trace Viewer</h1>
-  <div class="version" id="version-label">Loading...</div>
+  <div class="toggle-bar">
+    <div class="version" id="version-label">Loading...</div>
+    <button class="toggle-btn active" id="btn-raw" onclick="setViewMode('raw')">Raw</button>
+    <button class="toggle-btn" id="btn-sanitized" onclick="setViewMode('sanitized')">Sanitized</button>
+  </div>
 </div>
 <div class="main">
   <div class="graph-panel">

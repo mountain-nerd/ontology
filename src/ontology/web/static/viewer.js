@@ -15,6 +15,7 @@ let maxVersion = 0;
 let allTraces = [];
 let hoveredNode = null;
 let selectedNode = null;
+let viewMode = 'raw'; // 'raw' or 'sanitized'
 
 // Force-directed layout state
 let simulation = null;
@@ -44,7 +45,7 @@ async function init() {
   scrubberMax.textContent = `v${maxVersion}`;
 
   // Load traces
-  allTraces = await fetch('/api/traces').then(r => r.json());
+  allTraces = await fetch(`/api/traces?sanitized=${viewMode === 'sanitized'}`).then(r => r.json());
   renderTraces(allTraces);
 
   // Load current graph
@@ -60,8 +61,19 @@ async function init() {
   canvas.addEventListener('click', onClick);
 }
 
+// View mode toggle (exposed to window for onclick)
+window.setViewMode = async function(mode) {
+  viewMode = mode;
+  document.getElementById('btn-raw').classList.toggle('active', mode === 'raw');
+  document.getElementById('btn-sanitized').classList.toggle('active', mode === 'sanitized');
+  allTraces = await fetch(`/api/traces?sanitized=${mode === 'sanitized'}`).then(r => r.json());
+  renderTraces(allTraces);
+  await loadVersion(parseInt(scrubber.value));
+};
+
 async function loadVersion(version) {
-  const url = version === 0 ? '/api/ontology/0' : `/api/ontology/${version}`;
+  const san = viewMode === 'sanitized' ? '?sanitized=true' : '';
+  const url = version === 0 ? `/api/ontology/0${san}` : `/api/ontology/${version}${san}`;
   try {
     const data = await fetch(url).then(r => r.json());
     currentGraph = data;
@@ -283,9 +295,28 @@ function renderTraces(traces) {
           ${t.reasoning.map(r => `<div>- ${escapeHtml(r)}</div>`).join('')}
         </div>
       ` : ''}
+      <button class="share-btn" onclick="shareTrace('${t.id}', this)">Share</button>
+      <div class="share-link" id="share-${t.id}"></div>
     </div>
   `).join('');
 }
+
+window.shareTrace = async function(traceId, btn) {
+  btn.textContent = 'Creating...';
+  try {
+    const res = await fetch(`/api/share/${traceId}`, { method: 'POST' });
+    const data = await res.json();
+    const fullUrl = `${window.location.origin}${data.url}`;
+    const el = document.getElementById(`share-${traceId}`);
+    el.textContent = fullUrl;
+    await navigator.clipboard.writeText(fullUrl).catch(() => {});
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Share'; }, 2000);
+  } catch (e) {
+    btn.textContent = 'Error';
+    setTimeout(() => { btn.textContent = 'Share'; }, 2000);
+  }
+};
 
 function escapeHtml(s) {
   const div = document.createElement('div');
