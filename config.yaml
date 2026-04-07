@@ -1,0 +1,16 @@
+correlation:
+  window_hours: 72
+
+drift:
+  window_days: 30
+  step_days: 7
+  jsd_threshold: 0.15
+  min_decisions: 20
+
+sharing:
+  token_ttl_days: 30
+  sanitized_only: true
+
+server:
+  host: "127.0.0.1"
+  port: 8080
