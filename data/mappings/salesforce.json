@@ -1,0 +1,18 @@
+{
+  "action_mapping": {
+    "Opportunity.modified": null,
+    "Opportunity.won": "closed_won",
+    "Opportunity.lost": "closed_lost",
+    "Opportunity.discount_approved": "approved_discount",
+    "Account.modified": null,
+    "Account.health_changed": "health_score_changed",
+    "Case.created": null,
+    "Case.escalated": "escalated_priority"
+  },
+  "entity_id_mapping": {
+    "AccountId": "account",
+    "Id": "opportunity",
+    "CaseId": "case"
+  },
+  "notes_field": "Description"
+}
