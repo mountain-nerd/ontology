@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +43,14 @@ CREATE TABLE IF NOT EXISTS graph_deltas (
     decision_trace_id TEXT,
     delta TEXT NOT NULL,
     snapshot_hash TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS shared_tokens (
+    token TEXT PRIMARY KEY,
+    trace_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    revoked INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS graph_state (
@@ -210,3 +218,39 @@ class Database:
         if row:
             return row["version"], row["graph_json"]
         return None
+
+    # -- Shared Tokens --
+
+    def create_shared_token(self, trace_id: str, ttl_days: int = 30) -> str:
+        """Create a shareable token for a decision trace. Returns the token."""
+        import secrets
+        token = secrets.token_urlsafe(32)
+        now = datetime.now(tz=None)
+        expires = now + timedelta(days=ttl_days)
+        self.conn.execute(
+            "INSERT INTO shared_tokens (token, trace_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+            (token, trace_id, now.isoformat(), expires.isoformat()),
+        )
+        self.conn.commit()
+        return token
+
+    def get_shared_token(self, token: str) -> dict | None:
+        """Look up a shared token. Returns None if not found, expired, or revoked."""
+        row = self.conn.execute(
+            "SELECT * FROM shared_tokens WHERE token = ? AND revoked = 0", (token,)
+        ).fetchone()
+        if not row:
+            return None
+        expires = datetime.fromisoformat(row["expires_at"])
+        if datetime.now(tz=None) > expires:
+            return None
+        return {"token": row["token"], "trace_id": row["trace_id"],
+                "created_at": row["created_at"], "expires_at": row["expires_at"]}
+
+    def revoke_shared_token(self, token: str) -> bool:
+        """Revoke a shared token. Returns True if found and revoked."""
+        cursor = self.conn.execute(
+            "UPDATE shared_tokens SET revoked = 1 WHERE token = ? AND revoked = 0", (token,)
+        )
+        self.conn.commit()
+        return cursor.rowcount > 0
